@@ -2566,8 +2566,8 @@ const TT={ // corner points on a 2400 x 1150 board; corners are rounded, bridges
   knot:{name:'Neon Knot',theme:'night',p:[[80,1080],[80,560],[980,560],[980,60],[400,60],[400,820],[1430,820],[1430,60],[1910,60],[1910,570],[1210,570],[1210,310],[2320,310],[2320,1080]]},
   canyon:{name:'Canyon Rally',theme:'desert',p:[[80,1080],[80,60],[620,60],[620,370],[330,540],[330,830],[820,830],[1000,560],[850,300],[1020,60],[1580,60],[1740,290],[1330,430],[1230,830],[1690,830],[1950,540],[1950,60],[2320,60],[2320,500],[2070,670],[2080,830],[2320,860],[2320,1080]]},
   pasta:{name:'Ice Spaghetti',theme:'winter',p:[[80,1080],[80,60],[560,60],[1090,830],[1560,830],[1560,370],[560,810],[310,810],[310,420],[1230,100],[2320,100],[2320,400],[1810,400],[1810,680],[2320,680],[2320,1080]]},
-  tour:{name:'Grand Tour XL',theme:'meadow',p:[[80,1500],[80,60],[460,60],[460,700],[800,980],[1080,700],[840,400],[1060,60],[1640,60],[1640,420],[1330,640],[1330,980],[1700,1180],[2060,980],[2060,60],[2480,60],[2480,700],[2840,940],[3080,660],[2800,380],[2960,60],[3360,60],[3360,1500]],el:[['loop',2800,1500],['screw',2130,1500],['loop',1460,1500],['loop',690,1500]]},
-  mega:{name:'Mega Knot XL',theme:'night',p:[[80,1550],[80,500],[1000,500],[1000,60],[420,60],[420,1000],[1400,1000],[1400,60],[1900,60],[1900,1240],[760,1240],[760,760],[2500,760],[2500,60],[3360,60],[3360,420],[2200,420],[2200,1240],[3000,1240],[3000,760],[3360,760],[3360,1550]],el:[['loop',2810,1550],['loop',2070,1550],['screw',1400,1550],['loop',690,1550]]}
+  tour:{name:'Grand Tour',theme:'meadow',p:[[80,1018],[80,60],[400,60],[400,530],[640,700],[880,530],[760,310],[920,60],[1240,60],[1240,700],[1610,700],[1550,390],[1690,60],[2320,60],[2320,385],[1960,385],[1960,700],[2320,700],[2320,1018]],el:[['loop',1870,1018],['screw',1270,1018],['loop',670,1018]]},
+  mega:{name:'Mega Knot',theme:'night',p:[[80,1018],[80,430],[1480,430],[1480,60],[460,60],[460,700],[1120,700],[1120,245],[2320,245],[2320,472],[1760,472],[1760,700],[2320,700],[2320,1018]],el:[['loop',1870,1018],['screw',1270,1018],['loop',670,1018]]}
 };
 function roundPoly(c,R){ // straight pieces joined by true arcs
   const out=[],n=c.length;
@@ -2609,8 +2609,8 @@ function tbStunts(q,el){
     const A=q[c-4],B=q[c+4],l=Math.hypot(B[0]-A[0],B[1]-A[1]),d=[(B[0]-A[0])/l,(B[1]-A[1])/l],lf=[-d[1],d[0]],g=lf[0]+lf[1]>0?1:-1,r=[lf[0]*g,lf[1]*g],out=[];
     if(t==='loop'){
       const D=128,C=q[c].slice();
-      for(let k=-50;k<=50;k++)q[c+k].quiet=1;
-      for(let k=1;k<=46;k++){const w=D/2*(1-sst(k,12,46));q[c-k][0]-=r[0]*w;q[c-k][1]-=r[1]*w;q[c+k][0]+=r[0]*w;q[c+k][1]+=r[1]*w;}
+      for(let k=-38;k<=38;k++)q[c+k].quiet=1;
+      for(let k=1;k<=36;k++){const w=D/2*(1-sst(k,5,36));q[c-k][0]-=r[0]*w;q[c-k][1]-=r[1]*w;q[c+k][0]+=r[0]*w;q[c+k][1]+=r[1]*w;}
       const m=Math.round(2*Math.PI*LR/8);
       for(let k=1;k<=m;k++){
         const a=2*Math.PI*k/m,w=-D/2+D*sst(k,0,m),s=Math.sin(a),o=Math.cos(a),p=[C[0]+d[0]*LR*s+r[0]*w,C[1]+d[1]*LR*s+r[1]*w,LR*(1-o)];
@@ -2657,8 +2657,8 @@ function tbTrack(){ // centre line with direction, height, curvature
   TB.bend=B;
   // boost pads on straight, open road
   TB.pd=[];const want=Math.max(3,Math.round(n*8/2300)),gap=Math.floor(n/want*.42);
-  const flat=(i,far)=>{for(let o=-6;o<=far;o++)if(Math.abs(TB.K[((i+o)%n+n)%n])>1/900||(o<14&&TB.P[((i+o)%n+n)%n].quiet))return 99;let m=1e9;for(let j=0;j<n;j+=3)if(TB.up[j])m=Math.min(m,Math.hypot(TB.P[j][0]-TB.P[i][0],TB.P[j][1]-TB.P[i][1]));return m<170?99:0;};
-  for(const far of [64,48,34]) // as far before the next bend as the track allows
+  const flat=(i,far)=>{for(let o=-6;o<=far;o++)if(Math.abs(TB.K[((i+o)%n+n)%n])>1/900||(o<13&&TB.sp[((i+o)%n+n)%n]))return 99;let m=1e9;for(let j=0;j<n;j+=3)if(TB.up[j])m=Math.min(m,Math.hypot(TB.P[j][0]-TB.P[i][0],TB.P[j][1]-TB.P[i][1]));return m<170?99:0;};
+  for(const far of TT[TB.trk].el?[64,48,34,27]:[64,48,34]) // as far before the next bend as the track allows
     for(let i=20;i<n-20&&TB.pd.length<want;i+=2)if(TB.pd.every(q=>Math.min(Math.abs(i-q),n-Math.abs(i-q))>=gap)&&!flat(i,far))TB.pd.push(i);
 }
 function tbAt(s,off){ // position on the rails
