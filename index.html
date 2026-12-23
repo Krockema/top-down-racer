@@ -2588,7 +2588,7 @@ const THEMES={
   black:{g:'#000000',road:'#33363f',k:['#ff4b3e','#ffffff'],line:'#ffe65a',b:null,props:[]}
 };
 const TB={on:false,phase:'lobby',view:'top',trk:'snake',laps:5,seats:'facing',bg:'scene',easy:[true,true],col:[null,'blue'],share:false,key:'',cars:[],clk:0,pd:[],stripes:[],bend:[],t:0,P:[],n:0,pads:[-1,-1],pPrev:{},touch:[{},{}],kb:[{},{}]};
-let PROT=.4,PROS=700;
+let PROT=.33,PROS=700;
 const PADT=4,padLane=k=>(Math.floor(TB.clk/PADT)+k)&1;
 const RW=57,LANE=25,CARL=78,VMAX=648;
 try{const d=JSON.parse(localStorage.getItem(STORE_KEY+'-table'));if(d){for(const k of ['view','trk','seats','bg','share'])if(typeof d[k]===typeof TB[k])TB[k]=d[k];if([3,5,10].indexOf(d.laps)>=0)TB.laps=d.laps;if(Array.isArray(d.easy))TB.easy=[!!d.easy[0],!!d.easy[1]];if(Array.isArray(d.col))TB.col=d.col.map(c=>SHOP.paint.items.some(i=>i[0]===c)?c:null);if(!TT[TB.trk])TB.trk='snake';}}catch(e){}
@@ -2911,6 +2911,7 @@ function tbHud(){
       tbText('Lap '+n+'/'+TB.laps,-wd/2+h*1.05,1,h*.44,'#fff','left');
       const lead=TB.cars[0].s===TB.cars[1].s?-1:TB.cars[0].s>TB.cars[1].s?0:1;
       if(lead===c.i)tbText('1st',-wd/2+h*4.6,1,h*.36,'#ffcc33','left');
+      tbText(TB.easy[c.i]?'Easy':'Pro',-wd/2+h*6.1,1,h*.32,TB.easy[c.i]?'#8fe08a':'#ff8f6b','left');
       tbText('Last '+fmt(c.last)+'   Best '+fmt(c.best),wd/2-h*.25,1,h*.37,'#e3e8ef','right');
     }
     ctx.restore();
