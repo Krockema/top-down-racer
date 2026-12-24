@@ -12,7 +12,7 @@ Or open `index.html` in a browser. The 3D view loads Three.js from a public CDN,
 
 - **Single player:** eight tracks (Green Park, City, Desert, Jungle, Lava, Waterfall, Ice, Neon Coaster), five laps per race, ghost car, jumps, and a car workshop with cosmetic parts
 - **Three cameras:** isometric, top-down and 3D chase view
-- **Two-player table race:** six one-screen tracks with cars on invisible rails, made to be projected flat onto a table
+- **Two-player table race:** six one-screen tracks with cars on invisible rails, made to be projected flat onto a table. Three of them have loops or corkscrews
 - **Computer opponent:** the table race also works alone, against a weak, medium or strong computer driver
 - **Track records:** the best lap of every table track is kept, separately for Easy and Pro
 
