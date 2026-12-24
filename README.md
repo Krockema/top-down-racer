@@ -1,6 +1,6 @@
 # Top-Down Racer
 
-A browser racing game in a single HTML file. No build step, no installation.
+A browser racing game in a single HTML file, plus one library file for online play. No build step, no installation.
 
 ## Play
 
@@ -13,6 +13,20 @@ Or open `index.html` in a browser. The 3D view loads Three.js from a public CDN,
 - **Single player:** eight tracks (Green Park, City, Desert, Jungle, Lava, Waterfall, Ice, Neon Coaster), five laps per race, ghost car, jumps, and a car workshop with cosmetic parts
 - **Three cameras:** isometric, top-down and 3D chase view
 - **Two-player table race:** six one-screen tracks with cars on invisible rails, made to be projected flat onto a table
+
+- **Online table race:** the same race on two devices, connected with an invite link
+
+## Play online
+
+1. Open the table race and press **Play online**.
+2. Send the link to the other player and keep the page open.
+3. When both are connected, the player who sent the link picks the track and starts.
+
+The two browsers connect directly to each other (WebRTC). There is no game server, and nothing about the race is stored. Public [Nostr](https://nostr.com) relays introduce the two browsers, and public STUN servers from Google and Cloudflare tell them their internet addresses. The other player's browser sees your IP address, as with any direct connection.
+
+Some company networks, VPNs and mobile networks block direct connections. The game then says so, and one side needs another network. A TURN relay would solve this, but it needs an account with a provider.
+
+Online play needs the hosted page. It does not work from a local file.
 
 ## Controls
 
@@ -30,9 +44,12 @@ Or open `index.html` in a browser. The 3D view loads Three.js from a public CDN,
 | Player 1 | W | A or D |
 | Player 2 | Arrow up | Arrow left or right |
 
+Online, both sets of keys drive your own car.
+
 Game controllers and touch screens work too.
 
 ## Good to know
 
 - Scores, coins and settings are stored in the browser. The shared score board only works in the version hosted on Claude.
+- `lib/trystero.min.js` is [Trystero](https://github.com/dmotz/trystero) 0.27.0 (MIT), which connects the two browsers. It is loaded only for online play. To rebuild it, run `npm i trystero@0.27.0 esbuild`, then `echo "export {joinRoom} from 'trystero'" | npx esbuild --bundle --minify --format=esm --target=es2020`.
 - All sounds and graphics are generated in code.
