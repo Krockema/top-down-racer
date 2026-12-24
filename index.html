@@ -72,6 +72,7 @@
   #tbTouch .p1.lane, #tbTouch .p2.gas { left: 12px; } #tbTouch .p1.gas, #tbTouch .p2.lane { right: 12px; }
   #tbTouch.side .p2 { top: auto; bottom: 12px; transform: none; } #tbTouch.side .p1.lane { left: 12px; } #tbTouch.side .p1.gas { left: 116px; right: auto; } #tbTouch.side .p2.lane { right: 116px; } #tbTouch.side .p2.gas { left: auto; right: 12px; }
   #tbTouch.solo .p2 { display: none; }
+  .tbRec { font-size: 12px; font-weight: 400; opacity: .75; font-variant-numeric: tabular-nums; }
   #tbNet { background: #1b2130; border: 1px solid #ffcc33; border-radius: 12px; padding: 14px 16px; margin-top: 14px; } #tbNet h2 { margin: 0 0 6px; } #tbNet .note { font-size: 14px; color: #c9d1dc; } #tbNet .actions { margin-top: 10px; }
   button:disabled { opacity: .5; cursor: default; }
   #joy { display: none; width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.3); pointer-events: auto; align-items: center; justify-content: center; touch-action: none; }
@@ -177,7 +178,7 @@
     <p style="margin-top:10px;font-size:13px">Grass, sand, ash, snow and undergrowth slow you down heavily, and the Ice track is slippery, with snow banks, a bridge and an underpass beneath it; the city track and the Neon Coaster have barriers instead. On the coaster, climbs cost speed and drops give it back, and the car rides the vertical loop on rails: the faster you enter, the faster you get round. Each track has its own score board. You have to pass every part of the track for a lap to count.</p>
     <h2>Fastest laps · <span class="trkName"></span></h2>
     <div id="boardMenu"></div>
-    <div class="actions"><button id="startBtn">Start race ▶</button><button id="tableBtn" class="tbl">2-player table race</button><button class="ghost" id="shopBtn">Workshop</button><span class="note" id="coinsMenu"></span></div>
+    <div class="actions"><button id="startBtn">Start race ▶</button><button id="tableBtn" class="tbl">Table race</button><button class="ghost" id="shopBtn">Workshop</button><span class="note" id="coinsMenu"></span></div>
   </div>
 </div>
 
@@ -189,7 +190,7 @@
 <div class="overlay hidden" id="tbLobby">
   <div class="panel wide">
     <h1>Table <span>race</span></h1>
-    <p>Two players on one screen, or each on their own screen with an invite link. The cars follow invisible rails: hold gas to drive, tap the other button to change lane. Drive close behind the other car for slipstream, catch the orange boost arrows (they swap lanes), and let go of the gas briefly at the blue stripes to take the bend cleanly.</p>
+    <p>Two players on one screen, each on their own screen with an invite link, or you against the computer. The cars follow invisible rails: hold gas to drive, tap the other button to change lane. Drive close behind the other car for slipstream, catch the orange boost arrows (they swap lanes), and let go of the gas briefly at the blue stripes to take the bend cleanly.</p>
     <div id="tbNet" class="hidden">
       <h2>Online race</h2>
       <div class="note" id="tbNetMsg" role="status"></div>
@@ -198,12 +199,12 @@
     <h2>Track</h2><div class="tracks" id="tbTracks"></div>
     <div class="tbCols">
       <div><h2 id="tbName0">Player 1</h2><div class="tbSws" id="tbCol0"></div><div class="tracks" id="tbEasy0"></div><div class="note" id="tbKeys0"></div></div>
-      <div class="tbLocal"><h2>Player 2</h2><div class="tbSws" id="tbCol1"></div><div class="tracks" id="tbEasy1"></div><div class="note" id="tbKeys1"></div></div>
+      <div class="tbLocal"><h2>Player 2</h2><div class="tracks" id="tbBot" style="margin-bottom:9px"></div><div class="tbSws" id="tbCol1"></div><div class="tracks" id="tbEasy1"></div><div class="note" id="tbKeys1"></div></div>
       <div><h2>Race length</h2><div class="tracks" id="tbLaps"></div></div>
-      <div class="tbLocal"><h2>Players sit</h2><div class="tracks" id="tbSeats"></div></div>
+      <div class="tbLocal tbTwo"><h2>Players sit</h2><div class="tracks" id="tbSeats"></div></div>
       <div><h2>Picture</h2><div class="tracks" id="tbView"></div></div>
       <div><h2>Background</h2><div class="tracks" id="tbBg"></div></div>
-      <div class="tbLocal"><h2>Controllers</h2><div class="tracks" id="tbShare"></div></div>
+      <div class="tbLocal tbTwo"><h2>Controllers</h2><div class="tracks" id="tbShare"></div></div>
     </div>
     <div class="actions"><button id="tbGo">Start race ▶</button><button class="tbl" id="tbOnline">Play online</button><button class="ghost" id="tbFull">Full screen</button><button class="ghost sndBtn">Sound</button><button class="ghost" id="tbBack">Back</button></div>
     <div class="note" id="tbMsg"></div>
@@ -2595,17 +2596,29 @@ const THEMES={
   winter:{g:'#e4eff6',road:'#8fb4ca',k:['#2f7fc0','#ffffff'],line:'#2f6f9c',b:['rgba(120,160,190,.35)','rgba(255,255,255,.9)'],pine:['#2c5f4c','#d6e8f0','#ffffff'],rock:['#8fb8d0','#b5d6e8','#e4f4fb'],props:[['pine',28,13,8],['snowman',6,9,3],['rock',10,8,8]]},
   black:{g:'#000000',road:'#33363f',k:['#ff4b3e','#ffffff'],line:'#ffe65a',b:null,props:[]}
 };
-const TB={on:false,phase:'lobby',view:'top',trk:'snake',laps:5,seats:'facing',bg:'scene',easy:[true,true],col:[null,'blue'],share:false,key:'',cars:[],clk:0,pd:[],stripes:[],bend:[],t:0,P:[],n:0,pads:[-1,-1],pPrev:{},touch:[{},{}],kb:[{},{}]};
+const TB={on:false,phase:'lobby',view:'top',trk:'snake',laps:5,seats:'facing',bg:'scene',easy:[true,true],col:[null,'blue'],share:false,bot:0,key:'',cars:[],clk:0,pd:[],stripes:[],bend:[],t:0,P:[],n:0,pads:[-1,-1],pPrev:{},touch:[{},{}],kb:[{},{}]};
 let PROT=.33,PROS=700;
 const PADT=4,padLane=k=>(Math.floor(TB.clk/PADT)+k)&1;
 const RW=57,LANE=25,CARL=78,VMAX=648;
-try{const d=JSON.parse(localStorage.getItem(STORE_KEY+'-table'));if(d){for(const k of ['view','trk','seats','bg','share'])if(typeof d[k]===typeof TB[k])TB[k]=d[k];if([3,5,10].indexOf(d.laps)>=0)TB.laps=d.laps;if(Array.isArray(d.easy))TB.easy=[!!d.easy[0],!!d.easy[1]];if(Array.isArray(d.col))TB.col=d.col.map(c=>SHOP.paint.items.some(i=>i[0]===c)?c:null);if(!TT[TB.trk])TB.trk='snake';}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(STORE_KEY+'-table'));if(d){for(const k of ['view','trk','seats','bg','share'])if(typeof d[k]===typeof TB[k])TB[k]=d[k];if([3,5,10].indexOf(d.laps)>=0)TB.laps=d.laps;if(Array.isArray(d.easy))TB.easy=[!!d.easy[0],!!d.easy[1]];if(Array.isArray(d.col))TB.col=d.col.map(c=>SHOP.paint.items.some(i=>i[0]===c)?c:null);if(!TT[TB.trk])TB.trk='snake';if([1,2,3].indexOf(d.bot)>=0)TB.bot=d.bot;}}catch(e){}
 function tbStore(){
   const q=NET.on?Object.assign({},TB,NET.keep):TB; // the other player's choices are not saved here
-  try{localStorage.setItem(STORE_KEY+'-table',JSON.stringify({view:q.view,trk:q.trk,laps:q.laps,seats:q.seats,bg:q.bg,easy:q.easy,col:q.col,share:q.share}));}catch(e){}
+  try{localStorage.setItem(STORE_KEY+'-table',JSON.stringify({view:q.view,trk:q.trk,laps:q.laps,seats:q.seats,bg:q.bg,easy:q.easy,col:q.col,share:q.share,bot:q.bot}));}catch(e){}
   if(NET.on)netSettings();
 }
-const facing=()=>TB.seats==='facing'&&!NET.on;
+const botOn=()=>TB.bot>0&&!NET.on;
+const solo=()=>NET.on||botOn(),mine=()=>NET.on?NET.me:0; // one person at this screen, and which car is theirs
+const ez=i=>TB.easy[botOn()?0:i]; // the computer drives by the same rules as the player
+const facing=()=>TB.seats==='facing'&&!solo();
+// best lap per track, Easy and Pro apart; only laps driven by a person at this screen count
+let REC={};
+try{const d=JSON.parse(localStorage.getItem(STORE_KEY+'-tablerec'));for(const k in TT)if(d&&d[k])for(const m of ['easy','pro']){const t=d[k][m];if(typeof t==='number'&&isFinite(t)&&t>0)(REC[k]=REC[k]||{})[m]=t;}}catch(e){}
+function tbRecord(c){
+  if(botOn()&&c.i===1)return;
+  const m=ez(c.i)?'easy':'pro',q=REC[TB.trk]=REC[TB.trk]||{};if(q[m]<=c.last)return;
+  q[m]=c.last;for(const o of TB.cars)o.rec=0;c.rec=c.last;c.recT=3;
+  try{localStorage.setItem(STORE_KEY+'-tablerec',JSON.stringify(REC));}catch(e){}
+}
 const tbTheme=()=>THEMES[TB.bg==='black'?'black':TT[TB.trk].theme];
 function tbLook(i){
   if(NET.on&&NET.looks[i])return NET.looks[i];
@@ -2696,7 +2709,7 @@ function tbPt(i,o){const j=((i%TB.n)+TB.n)%TB.n,p=TB.P[j],t=TB.T[j],L=p.L||[-t[1
 function tbInv(sx,sy){const u=(sx-W/2)/zoomNow,v=(sy-H/2)/zoomNow;if(!iso2())return [camX+u,camY+v];const a=u/ISO_C,b=2*v/ISO_C;return [camX+(a+b)/2,camY+(b-a)/2];}
 const tbStrip=()=>Math.max(46,Math.min(92,H*.1));
 function tbFit(){ // the whole track between the two score strips
-  const st=tbStrip(),top=facing()||NET.on?st:12,aw=W-(NET.on&&touched?208:24),ah=H-top-(NET.on?12:st); // online the score is at the top, thumbs are at the sides
+  const st=tbStrip(),top=facing()||solo()?st:12,aw=W-(solo()&&touched?208:24),ah=H-top-(solo()?12:st); // alone at the screen the score is at the top, thumbs are at the sides
   camX=camY=camZ=0;zoomNow=1;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   TB.P.forEach((p,i)=>{for(const e of [-1,1]){const q=p.L?tq(...tbPt(i,e*(RW+14))):tp(p[0]-TB.T[i][1]*e*(RW+14),p[1]+TB.T[i][0]*e*(RW+14),p[2]);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}});
   const z=Math.min(aw/(x1-x0),ah/(y1-y0)),u=(x0+x1-W)/2,v=(y0+y1-H)/2-(top+ah/2-H/2)/z;
@@ -2765,7 +2778,7 @@ function tbBuild(){
   tbTrack();tbFit();TB.segs=TB.sp.some(Boolean)?tbStuntSegs():null;
   const th=tbTheme(),r=rng(77+TB.trk.length*13);
   ROCK=th.rock||DEF_ROCK;PINE=th.pine||DEF_PINE;TB.props=[];
-  const st=tbStrip(),hud=(x,y)=>NET.on?y<st+6:facing()?(y<st+6||y>H-st-6)&&Math.abs(x-W/2)<W*.36:y>H-st-6;
+  const st=tbStrip(),hud=(x,y)=>solo()?y<st+6:facing()?(y<st+6||y>H-st-6)&&Math.abs(x-W/2)<W*.36:y>H-st-6;
   for(const w of th.props){
     let c=0;for(let k=0;k<2600&&c<w[1]*1.9;k++){
       const sx=r()*W,sy=r()*H,q=tbInv(sx,sy),s=w[2]+r()*w[3],v=r();
@@ -2833,7 +2846,7 @@ function tbReset(){
 }
 function tbStart(){if(NET.on)netStart();else tbBegin();}
 function tbBegin(){
-  tbReset();TB.phase='count';TB.c=3.4;$('tbTouch').classList.toggle('side',TB.seats==='side'&&!NET.on);$('tbTouch').classList.toggle('solo',NET.on);show('tbLobby',false);show('tbBar',true);show('tbTouch',true);
+  tbReset();TB.phase='count';TB.c=3.4;$('tbTouch').classList.toggle('side',TB.seats==='side'&&!solo());$('tbTouch').classList.toggle('solo',solo());show('tbLobby',false);show('tbBar',true);show('tbTouch',true);
   if(document.activeElement)document.activeElement.blur();
 }
 function tbLobby(){if(TB.phase!=='lobby')netSay({k:'lobby'});TB.phase='lobby';tbReset();show('tbLobby',true);show('tbBar',false);show('tbTouch',false);tbUI();}
@@ -2848,17 +2861,40 @@ function tbExit(){
 }
 // --- driving: one button gas, one button changes lane
 function tbGas(i){
-  if(NET.on){if(i!==NET.me)return NET.gas;const p=TB.pad&&TB.pad[i];return !!(TB.kb[0].gas||TB.kb[1].gas||TB.touch[0].gas||(p&&p.gas));} // online every key drives your own car
+  if(solo()){if(i!==mine())return NET.on?NET.gas:!!TB.cars[i].gas;const p=TB.pad&&TB.pad[i];return !!(TB.kb[0].gas||TB.kb[1].gas||TB.touch[0].gas||(p&&p.gas));} // alone at the screen every key drives your own car
   const p=TB.pad&&TB.pad[i];return !!(TB.kb[i].gas||TB.touch[i].gas||(p&&p.gas));
 }
 function tbSwitch(i){
-  if(NET.on)i=NET.me;
+  if(solo())i=mine();
   if(TB.phase==='done'&&TB.t>2.5){tbStart();return;}
   if(TB.phase!=='race')return;
-  const c=TB.cars[i],o=TB.cars[1-i];if(c.out||c.done)return;
-  const to=1-c.lane,n=TB.n;let d=((o.s-c.s)%n+n)%n;if(d>n/2)d-=n;
-  if(!o.out&&o.lane===to&&Math.abs(d)*8<CARL){c.bump=.25;return;} // the other car is alongside
-  c.lane=to;
+  const c=TB.cars[i];if(c.out||c.done)return;
+  if(tbFree(c))c.lane=1-c.lane;else c.bump=.25;
+}
+function tbFree(c){ // no car alongside in the other lane
+  const o=TB.cars[1-c.i],n=TB.n;let d=((o.s-c.s)%n+n)%n;if(d>n/2)d-=n;
+  return o.out||o.lane===c.lane||Math.abs(d)*8>=CARL;
+}
+// --- the computer: it only has the two buttons of a player, gas and lane
+// top: speed it is content with; clean: how often it lifts at the stripe (Easy); load: how close to the limit it takes bends (Pro, 1.15 flies off);
+// react: seconds between two decisions about the lane; see: how far ahead it spots boost arrows
+const BOTS=[null,{name:'Weak',top:.8,clean:.3,load:.68,react:1.1,see:0},{name:'Medium',top:.93,clean:.65,load:.8,react:.6,see:420},{name:'Strong',top:9,clean:.96,load:1,react:.25,see:900}];
+function botDrive(c,dt){
+  const B=BOTS[TB.bot],n=TB.n,o=TB.cars[0],at=tbAt(c.s,c.off),bd=TB.bend[at.i];
+  if(bd!==c.seen){c.seen=bd;if(bd>=0){c.off0=Math.random()<B.clean?.12:0;c.mood=1+(Math.random()-.5)*.12;}}
+  c.gas=c.v<VMAX*B.top;
+  if(ez(c.i)){if(c.off0>0){c.off0-=dt;c.gas=false;}}
+  else for(let q=0;q<100&&c.gas;q+=2){ // brake early enough for every bend in sight
+    const k=TB.K[(at.i+q)%n],l=Math.abs(k)/Math.max(.3,1-k*c.off);
+    if(c.v*c.v>1555*B.load*(c.mood||1)/Math.max(.0016,l)+2*490*q*8)c.gas=false;
+  }
+  if(TB.phase!=='race'||(c.wait=(c.wait||0)-dt)>0)return;
+  c.wait=B.react*(.7+Math.random()*.6);
+  let want=c.lane;const ahead=s=>((s-c.s)%n+n)%n*8;
+  if(TB.bot>2)for(let q=0;q<60;q+=3){const k=TB.K[(at.i+q)%n];if(Math.abs(k)>1/420){want=k>0?1:0;break;}} // the inside lane is shorter
+  let near=B.see;TB.pd.forEach((q,k)=>{const a=ahead(q);if(a>40&&a<near){near=a;want=TB.bot>2?(Math.floor((TB.clk+a/Math.max(200,c.v))/PADT)+k)&1:padLane(k)?1:0;}});
+  if(!o.out&&o.lane===want&&ahead(o.s)<230&&o.v<c.v+40)want=1-o.lane; // pull out and pass
+  if(want!==c.lane&&tbFree(c))c.lane=want;
 }
 function tbTrail(c,at,dt){ // smoke of a sliding car, flame of a boost
   if(c.slide&&Math.random()<dt*46)puff(at.x-Math.cos(at.a)*22,at.y-Math.sin(at.a)*22,at.z,0,0,10,.7,6,'230,230,235',.42,0,28);
@@ -2870,7 +2906,7 @@ function tbSparks(at){
 function tbStep(dt){
   const auto=TB.phase==='lobby';TB.clk+=dt;
   for(const c of TB.cars){
-    if(c.bump>0)c.bump=Math.max(0,c.bump-dt);
+    if(c.bump>0)c.bump=Math.max(0,c.bump-dt);if(c.recT>0)c.recT-=dt;
     if(c.out){ // flew off the track: slide, spin, then back on the rails
       const f=c.out;f.t+=dt;if((TB.phase==='race'||TB.phase==='done')&&!c.done)c.lt+=dt;const q=Math.exp(-2.6*dt);f.vx*=q;f.vy*=q;f.x+=f.vx*dt;f.y+=f.vy*dt;f.a+=f.w*dt;f.w*=q;f.z=Math.max(0,f.z-90*dt);
       if(f.t<.7&&Math.random()<.7)puff(f.x,f.y,2,(Math.random()-.5)*60,(Math.random()-.5)*60,30,.7,6,TB.bg==='black'?'190,190,200':'215,205,185',.45,0,24);
@@ -2883,20 +2919,21 @@ function tbStep(dt){
     c.off+=(want-c.off)*Math.min(1,dt*7);c.steer=Math.max(-1,Math.min(1,(c.off-po)/dt/110));
     const at=tbAt(c.s,c.off),kl=Math.abs(at.k)/Math.max(.3,1-at.k*c.off);
     const lim=k=>Math.sqrt(1555/Math.max(.0016,k)); // speed the bend allows
+    if(botOn()&&c.i===1&&!auto&&!c.done)botDrive(c,dt);
     let gas=auto||c.done?true:tbGas(c.i);
     // slipstream: close behind the other car the air pulls you along, and it lasts long enough to pull out and pass
     const o=TB.cars[1-c.i];let ah=((o.s-c.s)%TB.n+TB.n)%TB.n*8;
     const tow=!o.out&&!c.done&&ah>40&&ah<600&&Math.abs(o.off-c.off)<30&&c.v>140;
     c.draft=Math.max(0,Math.min(1,c.draft+(tow?dt*2.6:-dt*.55)));if(c.boost>0){c.boost-=dt;c.hot=.9;}else if(c.hot>0)c.hot-=dt;
-    if(!TB.easy[c.i]&&!auto&&TB.bend[at.i]>=0&&c.boost>0)c.boost=0; // Pro: the boost ends at the stripe, so the bend can still be made
+    if(!ez(c.i)&&!auto&&TB.bend[at.i]>=0&&c.boost>0)c.boost=0; // Pro: the boost ends at the stripe, so the bend can still be made
     const pull=1+.14*c.draft;
     // letting go of the gas at the stripe makes a clean bend; holding it makes the car slide
     const bd=TB.bend[at.i];c.ago=gas?c.ago+dt:0;
     if(bd!==c.bid){c.bid=bd;c.clean=false;c.lift=0;if(bd>=0&&c.ago<.22&&c.ago>0)c.lift=.05;}
     if(bd>=0&&!c.clean){if(!gas)c.lift+=dt;if(c.lift>.09||auto||c.done){c.clean=true;
-      if(!auto&&!c.done&&TB.easy[c.i]&&TB.phase==='race')for(let k=0;k<7;k++)puff(at.x,at.y,at.z+8,(Math.random()-.5)*150,(Math.random()-.5)*150,60+Math.random()*60,.5,2.6,'125,255,120',.95,260);}}
+      if(!auto&&!c.done&&ez(c.i)&&TB.phase==='race')for(let k=0;k<7;k++)puff(at.x,at.y,at.z+8,(Math.random()-.5)*150,(Math.random()-.5)*150,60+Math.random()*60,.5,2.6,'125,255,120',.95,260);}}
     let top=VMAX*pull*(c.boost>0?1.32:1);
-    if(auto||c.done||TB.easy[c.i]){ // stays on the track by itself: eases off before bends
+    if(auto||c.done||ez(c.i)){ // stays on the track by itself: eases off before bends
       for(let o=0;o<30;o+=2){const q=TB.K[(at.i+o)%TB.n],v=lim(Math.abs(q)/Math.max(.3,1-q*c.off))*(TB.bend[(at.i+o)%TB.n]===c.bid&&c.bid>=0&&!c.clean?.77:.93)*(1+.07*c.draft);top=Math.min(top,Math.sqrt(v*v+2*620*o*8));}
       if(auto)top*=c.i?.86:.92;if(c.done)top=Math.min(top,210);
     }
@@ -2906,15 +2943,15 @@ function tbStep(dt){
     // the car ahead in the same lane cannot be driven through
     if(!o.out&&Math.abs(o.off-c.off)<34){const n=TB.n;let d=((o.s-c.s)%n+n)%n;if(NET.on&&d>n/2)d-=n;if(netTie(d)&&d*8<CARL&&d<n/2){if(c.v>o.v){if(c.v-o.v>60&&!auto)c.bump=0;c.v=Math.max(0,o.v*.96);}if(d*8<CARL-6&&!c.done)c.v=Math.min(c.v,o.v*.9);}}
     const load=c.v*c.v*kl/1555,sg=Math.sign(at.k);
-    c.slide=!auto&&!c.done&&TB.easy[c.i]&&TB.phase==='race'&&c.bid>=0&&!c.clean&&gas&&Math.abs(at.k)>1/420&&c.v>150?1:0;
+    c.slide=!auto&&!c.done&&ez(c.i)&&TB.phase==='race'&&c.bid>=0&&!c.clean&&gas&&Math.abs(at.k)>1/420&&c.v>150?1:0;
     tbTrail(c,at,dt);
-    c.yaw+=((c.slide?.42*sg:!TB.easy[c.i]&&load>.55?Math.min(.5,(load-.55)*.75)*sg:0)-c.yaw)*Math.min(1,dt*9);
-    if(!auto&&!TB.easy[c.i]&&load>.8&&Math.random()<dt*40)puff(at.x-Math.cos(at.a)*20,at.y-Math.sin(at.a)*20,at.z,0,0,8,.6,4,'225,225,230',.3,0,20);
-    const over=!auto&&!c.done&&!TB.easy[c.i]?load-1.15:0;
+    c.yaw+=((c.slide?.42*sg:!ez(c.i)&&load>.55?Math.min(.5,(load-.55)*.75)*sg:0)-c.yaw)*Math.min(1,dt*9);
+    if(!auto&&!ez(c.i)&&load>.8&&Math.random()<dt*40)puff(at.x-Math.cos(at.a)*20,at.y-Math.sin(at.a)*20,at.z,0,0,8,.6,4,'225,225,230',.3,0,20);
+    const over=!auto&&!c.done&&!ez(c.i)?load-1.15:0;
     if(over>0)c.v-=PROS*Math.min(1,over)*dt;
-    if(!TB.easy[c.i]&&!auto&&c.boost<=0&&c.v>VMAX*pull)c.v-=500*dt; // extra speed fades quickly after a boost
+    if(!ez(c.i)&&!auto&&c.boost<=0&&c.v>VMAX*pull)c.v-=500*dt; // extra speed fades quickly after a boost
     c.heat=over>0?c.heat+dt*Math.min(1.5,.5+over*1.3)*(c.hot>0?.55:1):Math.max(0,c.heat-dt*2.5);
-    if(c.heat>PROT&&!TB.easy[c.i]){
+    if(c.heat>PROT&&!ez(c.i)){
       const vx=Math.cos(at.a)*c.v,vy=Math.sin(at.a)*c.v,r=-sg;
       c.out={t:0,x:at.x,y:at.y,z:at.z,vx:vx*.9-Math.sin(at.a)*r*130,vy:vy*.9+Math.cos(at.a)*r*130,a:at.a+c.yaw,w:sg*11};
       tbSparks(at);
@@ -2927,7 +2964,7 @@ function tbStep(dt){
     if((TB.phase==='race'||TB.phase==='done')&&!c.done)c.lt+=dt;
     if(Math.floor(c.s/TB.n)>Math.floor(s0/TB.n)&&TB.phase!=='lobby'){
       const k=Math.floor(c.s/TB.n);
-      if(k>1){c.laps=k-1;c.last=c.lt;if(c.best===null||c.lt<c.best)c.best=c.lt;}
+      if(k>1){c.laps=k-1;c.last=c.lt;if(c.best===null||c.lt<c.best)c.best=c.lt;tbRecord(c);}
       c.lt=0;
       if(c.laps>=TB.laps&&!c.done){c.done=TB.t||.001;if(TB.win<0&&!NET.on)tbWin(c.i);}
     }
@@ -2947,10 +2984,10 @@ function tbPads(){ // whoever presses a button first gets the next free seat
   const held=L.some(g=>TB.pads.indexOf(g.index)>=0&&any(g));
   for(const g of L)if(TB.pads.indexOf(g.index)<0&&any(g)&&!held){const f=TB.pads.indexOf(-1);if(f>=0&&!(TB.share&&f===1)){TB.pads[f]=g.index;tbUI();break;}} // the same pad listed twice is not a second player
   const ed=(k,v)=>{const w=v&&!TB.pPrev[k];TB.pPrev[k]=v;return w;};
-  if(NET.on){ // online every controller drives your own car
-    TB.pad[NET.me]={gas:L.some(g=>dn(g,7)||dn(g,0)||dn(g,6)||dn(g,12)||(g.axes[1]||0)<-.5)};
+  if(solo()){ // alone at the screen every controller drives your own car
+    TB.pad[mine()]={gas:L.some(g=>dn(g,7)||dn(g,0)||dn(g,6)||dn(g,12)||(g.axes[1]||0)<-.5)};
     for(const g of L){
-      if(ed('l'+g.index,dn(g,5)||dn(g,4)||dn(g,1)||dn(g,2)||dn(g,3)||dn(g,14)||dn(g,15)||Math.abs(g.axes[0]||0)>.6))tbSwitch(NET.me);
+      if(ed('l'+g.index,dn(g,5)||dn(g,4)||dn(g,1)||dn(g,2)||dn(g,3)||dn(g,14)||dn(g,15)||Math.abs(g.axes[0]||0)>.6))tbSwitch(mine());
       if(ed('st'+g.index,dn(g,9))&&(TB.phase==='lobby'||TB.phase==='done'))tbStart();
       if(ed('bk'+g.index,dn(g,8))&&TB.phase!=='lobby')tbLobby();
     }
@@ -3016,34 +3053,35 @@ function tbCar(c){
 }
 function tbSeat(i){ // where a player's text goes: position, rotation
   const st=tbStrip();
-  if(NET.on)return [W*(i?.76:.28),st/2,0];
+  if(solo())return [W*(i?.76:.28),st/2,0];
   if(facing())return i?[W/2,st/2,Math.PI]:[W/2,H-st/2,0];
   return [W*(i?.74:.26),H-st/2,0];
 }
 function tbText(t,x,y,s,col,al){ctx.font='800 '+s+'px system-ui,sans-serif';ctx.textAlign=al||'center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=s*.16;ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y);}
 function tbHud(){
-  const st=tbStrip(),wd=Math.min(W*(facing()?.62:NET.on?.42:.44),820);
+  const st=tbStrip(),wd=Math.min(W*(facing()?.62:solo()?.42:.44),820);
   for(const c of TB.cars){
     const p=tbSeat(c.i),col=tbCol(c.i),h=st*.72;
     ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.translate(p[0],p[1]);ctx.rotate(p[2]);
     ctx.fillStyle='rgba(8,10,16,.8)';rr(ctx,-wd/2,-h/2,wd,h,h*.28);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.stroke();
     ctx.fillStyle=col;rr(ctx,-wd/2+h*.16,-h*.34,h*.68,h*.68,h*.2);ctx.fill();
-    const mine=NET.on&&c.i===NET.me,far=NET.on&&!mine;
-    tbText(mine?'YOU':String(c.i+1),-wd/2+h*.5,1,h*(mine?.27:.46),'#fff');
+    const me=solo()&&c.i===mine(),far=solo()&&!me,pc=far&&!NET.on;
+    tbText(me?'YOU':pc?'CPU':String(c.i+1),-wd/2+h*.5,1,h*(me||pc?.27:.46),'#fff');
     if(TB.phase==='done'){
       tbText(TB.win===c.i?(far?'Winner':'You win!'):'Second place',-wd/2+h*1.05,1,h*.46,TB.win===c.i?'#ffcc33':'#fff','left');
-      tbText(TB.t>2.5&&!far?'Lane button: again':'Best '+fmt(c.best),wd/2-h*.25,1,h*.3,'#c9d1dc','right');
+      tbText(c.rec&&!(TB.t>5&&!far)?'New track record '+fmt(c.rec):TB.t>2.5&&!far?'Lane button: again':'Best '+fmt(c.best),wd/2-h*.25,1,h*.3,c.rec&&!(TB.t>5&&!far)?'#d3a6ff':'#c9d1dc','right');
     } else if(TB.phase==='count'){
       const pd=TB.share?TB.pads[0]>=0:TB.pads[c.i]>=0;
-      tbText(far?'Other player':NET.on?(touched?'Hold GAS, tap LANE':'Gas: W or ↑   Lane: A, D, ← or →'):pd?(TB.share?(c.i?'Gas: A or RT   Lane: B or RB':'Gas: LT or d-pad up   Lane: LB'):'Gas: A or RT   Lane: X, B or RB'):touched?'Hold GAS, tap LANE':c.i?'Gas: arrow up   Lane: arrow left / right':'Gas: W   Lane: A or D',-wd/2+h*1.05,1,h*.36,'#fff','left');
+      tbText(pc?'Computer: '+BOTS[TB.bot].name:far?'Other player':solo()?(touched?'Hold GAS, tap LANE':'Gas: W or ↑   Lane: A, D, ← or →'):pd?(TB.share?(c.i?'Gas: A or RT   Lane: B or RB':'Gas: LT or d-pad up   Lane: LB'):'Gas: A or RT   Lane: X, B or RB'):touched?'Hold GAS, tap LANE':c.i?'Gas: arrow up   Lane: arrow left / right':'Gas: W   Lane: A or D',-wd/2+h*1.05,1,h*.36,'#fff','left');
     } else {
       const n=Math.min(TB.laps,c.laps+1);
       tbText('Lap '+n+'/'+TB.laps,-wd/2+h*1.05,1,h*.44,'#fff','left');
       const lead=TB.cars[0].s===TB.cars[1].s?-1:TB.cars[0].s>TB.cars[1].s?0:1;
       if(lead===c.i)tbText('1st',-wd/2+h*4.6,1,h*.36,'#ffcc33','left');
       const slim=wd<h*11.5; // phones: no room for everything
-      if(!slim)tbText(TB.easy[c.i]?'Easy':'Pro',-wd/2+h*6.1,1,h*.32,TB.easy[c.i]?'#8fe08a':'#ff8f6b','left');
-      tbText(far&&netSilent()>1.5?'No signal':(slim?'':'Last '+fmt(c.last)+'   ')+'Best '+fmt(c.best),wd/2-h*.25,1,h*.37,'#e3e8ef','right');
+      if(!slim)tbText(ez(c.i)?'Easy':'Pro',-wd/2+h*6.1,1,h*.32,ez(c.i)?'#8fe08a':'#ff8f6b','left');
+      if(c.recT>0)tbText('Record '+fmt(c.rec),wd/2-h*.25,1,h*.37,'#d3a6ff','right');
+      else tbText(far&&!pc&&netSilent()>1.5?'No signal':(slim?'':'Last '+fmt(c.last)+'   ')+'Best '+fmt(c.best),wd/2-h*.25,1,h*.37,'#e3e8ef','right');
     }
     ctx.restore();
   }
@@ -3055,7 +3093,7 @@ function tbHud(){
   }
 }
 function tbMake(){ // builds the track again when it or the screen has changed
-  const key=[W,H,DPR,TB.view,TB.trk,TB.bg,TB.seats,NET.on,NET.on&&touched].join();if(key===TB.key)return;
+  const key=[W,H,DPR,TB.view,TB.trk,TB.bg,TB.seats,solo(),solo()&&touched].join();if(key===TB.key)return;
   TB.key=key;tbBuild();if(!TB.cars.length||TB.phase==='lobby')tbReset();
 }
 function tbFrame(dt){
@@ -3088,21 +3126,24 @@ function tbUI(){
     const b=document.createElement('button');b.className='trkBtn tbMap'+(id===TB.trk?' on':'');const c=document.createElement('canvas');c.width=220;c.height=124;const g=c.getContext('2d');
     const q=roundPoly(TT[id].p,150),mz=200/Math.max(...TT[id].p.map(p=>p[0]+80));g.lineWidth=mz<.07?6:8;g.lineJoin='round';g.strokeStyle=id===TB.trk?'#14181f':'#dfe5ee';g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0]*mz+10,p[1]*mz+14):g.moveTo(p[0]*mz+10,p[1]*mz+14));g.closePath();g.stroke();
     for(const e of TT[id].el||[]){const x=e[1]*mz+10,y=e[2]*mz+14;g.strokeStyle=e[0]==='loop'?'#ff5b4d':'#19a8ff';g.lineWidth=4;g.beginPath();if(e[0]==='loop')g.ellipse(x,y-9,8,9,0,0,7);else for(let k=0;k<=24;k++)g[k?'lineTo':'moveTo'](x-16+k*32/24,y-6+Math.sin(k*.8)*6);g.stroke();}
-    b.appendChild(c);const s=document.createElement('span');s.textContent=TT[id].name;b.appendChild(s);b.disabled=guest;b.onclick=()=>{TB.trk=id;tbStore();tbUI();b.blur();};tk.appendChild(b);
+    b.appendChild(c);const s=document.createElement('span');s.textContent=TT[id].name;b.appendChild(s);
+    const rc=REC[id]||{},w=document.createElement('span');w.className='tbRec';w.textContent=rc.easy||rc.pro?[rc.easy&&'Easy '+fmt(rc.easy),rc.pro&&'Pro '+fmt(rc.pro)].filter(Boolean).join(' · '):'No record yet';b.appendChild(w);b.disabled=guest;b.onclick=()=>{TB.trk=id;tbStore();tbUI();b.blur();};tk.appendChild(b);
   }
   seg('tbLaps',[[3,'3 laps'],[5,'5 laps'],[10,'10 laps']],TB.laps,v=>TB.laps=v,guest);
   seg('tbSeats',[['facing','Face to face'],['side','Side by side']],TB.seats,v=>TB.seats=v);
   seg('tbView',[['top','Flat (table)'],['iso','Isometric']],TB.view,v=>TB.view=v);
   seg('tbBg',[['scene','Landscape'],['black','Black']],TB.bg,v=>TB.bg=v);
   seg('tbShare',[[false,'One each'],[true,'Share one']],TB.share,v=>{TB.share=v;if(v)TB.pads[1]=-1;});
+  seg('tbBot',[[0,'Person'],[1,'Computer: weak'],[2,'Computer: medium'],[3,'Computer: strong']],TB.bot,v=>TB.bot=v);
   for(const i of [0,1]){
     seg('tbEasy'+i,[[true,'Easy: never flies off'],[false,'Pro: can fly off']],own.easy[i],v=>own.easy[i]=v);
     const el=$('tbCol'+i);el.textContent='';
     const add=(id,c,t)=>{const b=document.createElement('button');b.className='tbSw'+((own.col[i]||null)===id?' on':'');b.style.background=c;b.title=t;b.setAttribute('aria-label',t);b.onclick=()=>{own.col[i]=id;tbStore();tbUI();b.blur();};el.appendChild(b);};
     if(!i)add(null,LOOK.body,'My workshop car');
     for(const it of SHOP.paint.items)if(!(i===0&&it[3]===LOOK.body))add(it[0],it[3],it[1]);
-    $('tbKeys'+i).textContent=NET.on?'Keys: W or ↑ gas, A, D, ← or → lane · or any controller':(i?'Keys: ↑ gas, ← or → lane':'Keys: W gas, A or D lane')+(TB.pads[i]>=0?' · controller ready':TB.share&&i&&TB.pads[0]>=0?' · right half of the controller':' · or press a controller button');
+    $('tbKeys'+i).textContent=botOn()&&i?'The computer drives by the same rules as you, Easy or Pro.':solo()?'Keys: W or ↑ gas, A, D, ← or → lane · or any controller':(i?'Keys: ↑ gas, ← or → lane':'Keys: W gas, A or D lane')+(TB.pads[i]>=0?' · controller ready':TB.share&&i&&TB.pads[0]>=0?' · right half of the controller':' · or press a controller button');
   }
+  show('tbEasy1',!botOn());
   netUI();
 }
 function tbTouchSync(e){
@@ -3294,8 +3335,8 @@ function netUI(){
   show('tbInvite',host&&!NET.up&&!!NET.room);if(host)$('tbLink').value=netLink();
   show('tbShareLink',!!navigator.share);
   $('tbOnline').textContent=NET.on?'Leave online race':'Play online';
-  $('tbName0').textContent=NET.on?'Your car':'Player 1';
-  document.querySelectorAll('.tbLocal').forEach(e=>e.classList.toggle('hidden',NET.on));
+  $('tbName0').textContent=solo()?'Your car':'Player 1';
+  document.querySelectorAll('.tbLocal').forEach(e=>e.classList.toggle('hidden',NET.on||(botOn()&&e.classList.contains('tbTwo'))));
   show('tbGo',!NET.on||host);$('tbGo').disabled=host&&!NET.ready;
 }
 function netCopy(){
@@ -3376,11 +3417,11 @@ function sndFrame(){ // watches the game and plays what happened since the last 
       const q=p['c'+c.i]||(p['c'+c.i]={}),i=c.i,same=q.car===c,q0=tbAt(c.s,0);
       if(same&&TB.phase==='race'){
         if(q0.sp&&!q.sp)SFX.stunt(i);if(c.lane!==q.lane)SFX.lane(i);if(c.bump>q.bump+.05)SFX.bump(i);if(c.boost>q.boost+.1)SFX.boost(i);
-        if(c.clean&&!q.clean&&TB.easy[i]&&!c.done&&c.v>150)SFX.clean(i);if(c.out&&!q.out)SFX.crash(i);
+        if(c.clean&&!q.clean&&ez(i)&&!c.done&&c.v>150)SFX.clean(i);if(c.out&&!q.out)SFX.crash(i);
         if(c.laps>q.laps&&!c.done)(c.best===c.last&&c.laps>1?SFX.best:SFX.lap)(i);
       }
       if(SND.e[i].pan)SND.e[i].pan.value=i?.45:-.45;
-      sndEngine(i,c.out?0:c.v,c.done?false:tbGas(i),(race||TB.phase==='count')&&!(TB.phase==='done'&&TB.t>4),c.slide?1:!TB.easy[i]&&!c.out?Math.max(0,Math.min(1,(c.v*c.v*Math.abs(tbAt(c.s,0).k)/1555-.75)*2.5)):c.out&&c.out.t<.6?1:0,c.draft,i?1.14:1,c.out?0:c.v*c.v*Math.abs(TB.K[q0.i])/1300,q0.sl);
+      sndEngine(i,c.out?0:c.v,c.done?false:tbGas(i),(race||TB.phase==='count')&&!(TB.phase==='done'&&TB.t>4),c.slide?1:!ez(i)&&!c.out?Math.max(0,Math.min(1,(c.v*c.v*Math.abs(tbAt(c.s,0).k)/1555-.75)*2.5)):c.out&&c.out.t<.6?1:0,c.draft,i?1.14:1,c.out?0:c.v*c.v*Math.abs(TB.K[q0.i])/1300,q0.sl);
       Object.assign(q,{sp:q0.sp,car:c,lane:c.lane,bump:c.bump,boost:c.boost,clean:c.clean,out:c.out,laps:c.laps,done:c.done});
     }
     if(TB.win>=0&&p.win<0)SFX.win();
