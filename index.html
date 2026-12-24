@@ -2574,7 +2574,7 @@ const TT={ // corner points on a 2400 x 1150 board; corners are rounded, bridges
   snake:{name:'Snake Valley',theme:'meadow',p:[[80,1080],[80,60],[420,60],[420,600],[690,830],[930,600],[740,330],[900,60],[1350,60],[1350,390],[1110,590],[1230,830],[1570,830],[1720,570],[1590,300],[1780,60],[2320,60],[2320,430],[1990,560],[1990,800],[2320,840],[2320,1080]]},
   knot:{name:'Neon Knot',theme:'night',p:[[80,1080],[80,560],[980,560],[980,60],[400,60],[400,820],[1430,820],[1430,60],[1910,60],[1910,570],[1210,570],[1210,310],[2320,310],[2320,1080]]},
   canyon:{name:'Canyon Rally',theme:'desert',p:[[80,1080],[80,60],[620,60],[620,370],[330,540],[330,830],[820,830],[1000,560],[850,300],[1020,60],[1580,60],[1740,290],[1330,430],[1230,830],[1690,830],[1950,540],[1950,60],[2320,60],[2320,500],[2070,670],[2080,830],[2320,860],[2320,1080]]},
-  pasta:{name:'Ice Spaghetti',theme:'winter',p:[[80,1080],[80,60],[560,60],[1090,830],[1560,830],[1560,370],[560,810],[310,810],[310,420],[1230,100],[2320,100],[2320,400],[1810,400],[1810,680],[2320,680],[2320,1080]]},
+  pasta:{name:'Ice Spaghetti',rec:'pasta2',theme:'winter',p:[[80,1018],[80,60],[560,60],[1090,700],[1560,700],[1560,320],[560,700],[310,700],[310,360],[1230,60],[2320,60],[2320,385],[1810,385],[1810,700],[2320,700],[2320,1018]],el:[['loop',1770,1018],['loop',770,1018]]},
   tour:{name:'Grand Tour',theme:'meadow',p:[[80,1018],[80,60],[400,60],[400,530],[640,700],[880,530],[760,310],[920,60],[1240,60],[1240,700],[1610,700],[1550,390],[1690,60],[2320,60],[2320,385],[1960,385],[1960,700],[2320,700],[2320,1018]],el:[['loop',1870,1018],['screw',1270,1018],['loop',670,1018]]},
   mega:{name:'Mega Knot',theme:'night',p:[[80,1018],[80,430],[1480,430],[1480,60],[460,60],[460,700],[1120,700],[1120,245],[2320,245],[2320,472],[1760,472],[1760,700],[2320,700],[2320,1018]],el:[['loop',1870,1018],['screw',1270,1018],['loop',670,1018]]}
 };
@@ -2611,11 +2611,11 @@ const solo=()=>NET.on||botOn(),mine=()=>NET.on?NET.me:0; // one person at this s
 const ez=i=>TB.easy[botOn()?0:i]; // the computer drives by the same rules as the player
 const facing=()=>TB.seats==='facing'&&!solo();
 // best lap per track, Easy and Pro apart; only laps driven by a person at this screen count
-let REC={};
-try{const d=JSON.parse(localStorage.getItem(STORE_KEY+'-tablerec'));for(const k in TT)if(d&&d[k])for(const m of ['easy','pro']){const t=d[k][m];if(typeof t==='number'&&isFinite(t)&&t>0)(REC[k]=REC[k]||{})[m]=t;}}catch(e){}
+let REC={};const recKey=k=>TT[k].rec||k; // a rebuilt track gets a new key: its old times no longer compare
+try{const d=JSON.parse(localStorage.getItem(STORE_KEY+'-tablerec'));for(const k of Object.keys(TT).map(recKey))if(d&&d[k])for(const m of ['easy','pro']){const t=d[k][m];if(typeof t==='number'&&isFinite(t)&&t>0)(REC[k]=REC[k]||{})[m]=t;}}catch(e){}
 function tbRecord(c){
   if(botOn()&&c.i===1)return;
-  const m=ez(c.i)?'easy':'pro',q=REC[TB.trk]=REC[TB.trk]||{};if(q[m]<=c.last)return;
+  const m=ez(c.i)?'easy':'pro',k=recKey(TB.trk),q=REC[k]=REC[k]||{};if(q[m]<=c.last)return;
   q[m]=c.last;for(const o of TB.cars)o.rec=0;c.rec=c.last;c.recT=3;
   try{localStorage.setItem(STORE_KEY+'-tablerec',JSON.stringify(REC));}catch(e){}
 }
@@ -3127,7 +3127,7 @@ function tbUI(){
     const q=roundPoly(TT[id].p,150),mz=200/Math.max(...TT[id].p.map(p=>p[0]+80));g.lineWidth=mz<.07?6:8;g.lineJoin='round';g.strokeStyle=id===TB.trk?'#14181f':'#dfe5ee';g.beginPath();q.forEach((p,i)=>i?g.lineTo(p[0]*mz+10,p[1]*mz+14):g.moveTo(p[0]*mz+10,p[1]*mz+14));g.closePath();g.stroke();
     for(const e of TT[id].el||[]){const x=e[1]*mz+10,y=e[2]*mz+14;g.strokeStyle=e[0]==='loop'?'#ff5b4d':'#19a8ff';g.lineWidth=4;g.beginPath();if(e[0]==='loop')g.ellipse(x,y-9,8,9,0,0,7);else for(let k=0;k<=24;k++)g[k?'lineTo':'moveTo'](x-16+k*32/24,y-6+Math.sin(k*.8)*6);g.stroke();}
     b.appendChild(c);const s=document.createElement('span');s.textContent=TT[id].name;b.appendChild(s);
-    const rc=REC[id]||{},w=document.createElement('span');w.className='tbRec';w.textContent=rc.easy||rc.pro?[rc.easy&&'Easy '+fmt(rc.easy),rc.pro&&'Pro '+fmt(rc.pro)].filter(Boolean).join(' · '):'No record yet';b.appendChild(w);b.disabled=guest;b.onclick=()=>{TB.trk=id;tbStore();tbUI();b.blur();};tk.appendChild(b);
+    const rc=REC[recKey(id)]||{},w=document.createElement('span');w.className='tbRec';w.textContent=rc.easy||rc.pro?[rc.easy&&'Easy '+fmt(rc.easy),rc.pro&&'Pro '+fmt(rc.pro)].filter(Boolean).join(' · '):'No record yet';b.appendChild(w);b.disabled=guest;b.onclick=()=>{TB.trk=id;tbStore();tbUI();b.blur();};tk.appendChild(b);
   }
   seg('tbLaps',[[3,'3 laps'],[5,'5 laps'],[10,'10 laps']],TB.laps,v=>TB.laps=v,guest);
   seg('tbSeats',[['facing','Face to face'],['side','Side by side']],TB.seats,v=>TB.seats=v);
@@ -3156,7 +3156,7 @@ function tbTouchSync(e){
 // Each browser drives its own car and tells the other one where it is, so steering never waits for the network.
 // The player who invited is car 0: picks the track, gives the start signal and decides who was first.
 // Public relays only introduce the two browsers to each other; the race itself never passes through them.
-const NET={on:false,me:0,up:false,ready:false,ver:1,gen:0,code:'',room:null,out:null,peer:'',busy:false,msg:'',keep:null,looks:[],
+const NET={on:false,me:0,up:false,ready:false,ver:2,gen:0,code:'',room:null,out:null,peer:'',busy:false,msg:'',keep:null,looks:[],
   off:0,pings:[],timer:0,id:0,sw:0,at:0,gas:false,err:0,seen:0,sent:0};
 const netFar=c=>NET.on&&TB.phase!=='lobby'&&c.i!==NET.me;
 const netTime=()=>performance.now()+NET.off; // the clock of the player who invited, in ms
