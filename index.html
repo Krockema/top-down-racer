@@ -2117,12 +2117,12 @@ function meshOf(lk){ // flattens the 3D model into plain triangles; front wheels
 const RS=320; // working size of the picture
 function spriteRaw(mode,b,lk,steer,brake,px){ // small software renderer: depth buffer, smooth shading, sky reflection
   if(!SPR.c){SPR.c=document.createElement('canvas');SPR.c.width=SPR.c.height=RS;SPR.x=SPR.c.getContext('2d');SPR.z=new Float32Array(RS*RS);SPR.im=SPR.x.createImageData(RS,RS);SPR.u=new Uint32Array(SPR.im.data.buffer);}
-  const key=lk.body+lk.stripeN+lk.stripeCol+lk.spoiler+lk.rim,m=SPR.m[key]||(SPR.m[key]=meshOf(lk)),n=px,iso=mode==='iso',X=m.X,S=m.S,P=m.P,Q=m.Q,zb=SPR.z,out=SPR.u;
+  const key=lk.mesh?'':lk.body+lk.stripeN+lk.stripeCol+lk.spoiler+lk.rim,m=lk.mesh||SPR.m[key]||(SPR.m[key]=meshOf(lk)),n=px,iso=mode==='iso',X=m.X,S=m.S,P=m.P,Q=m.Q,zb=SPR.z,out=SPR.u;
   for(let y=0;y<n;y++){zb.fill(-1e9,y*RS,y*RS+n);out.fill(0,y*RS,y*RS+n);}
   // axes of the car in game space: forward, up, side
   let f=b.F,u=b.U;const nl=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];};
   f=nl(f);const s=nl([u[1]*f[2]-u[2]*f[1],u[2]*f[0]-u[0]*f[2],u[0]*f[1]-u[1]*f[0]]);u=nl([f[1]*s[2]-f[2]*s[1],f[2]*s[0]-f[0]*s[2],f[0]*s[1]-f[1]*s[0]]);
-  const C=Math.SQRT1_2,k=n/SPAN,h=n/2,cs=Math.cos((steer||0)*.45),sn=Math.sin((steer||0)*.45);
+  const C=Math.SQRT1_2,k=n/SPAN,h=n/2,cs=Math.cos((steer||0)*.45),sn=Math.sin((steer||0)*.45),lift=lk.mesh?.74:.42; // items shine a little by themselves
   const sq=iso?0:SPR.q||0,vw=iso?[.612,.612,.5]:nl([0,sq,1]),L=nl([-.42,.2,.85]),Hv=nl([L[0]+vw[0],L[1]+vw[1],L[2]+vw[2]]);
   for(let t=0;t<m.n;t++){
     const hb=m.hub[t],hc=hb?m.h[hb-1]:null;
@@ -2149,7 +2149,7 @@ function spriteRaw(mode,b,lk,steer,brake,px){ // small software renderer: depth 
       let nx=S[o]*w0+S[o+3]*w1+S[o+6]*w2,ny=S[o+1]*w0+S[o+4]*w1+S[o+7]*w2,nz=S[o+2]*w0+S[o+5]*w1+S[o+8]*w2;
       const l=1/(Math.hypot(nx,ny,nz)||1);nx*=l;ny*=l;nz*=l;
       let nv=nx*vw[0]+ny*vw[1]+nz*vw[2];if(nv<0){nx=-nx;ny=-ny;nz=-nz;nv=-nv;}
-      const li=.42+.2*nz+Math.max(0,nx*L[0]+ny*L[1]+nz*L[2])*.62;
+      const li=lift+.2*nz+Math.max(0,nx*L[0]+ny*L[1]+nz*L[2])*.62;
       const hd=Math.max(0,nx*Hv[0]+ny*Hv[1]+nz*Hv[2]);
       let sp=sh>=90?Math.pow(hd,60)*150:sh>=40?Math.pow(hd,20)*40:Math.pow(hd,8)*10,mx=0,sk=0;
       if(mt===1){const rz=2*nv*nz-vw[2],fr=.1+.5*Math.pow(1-nv,3);mx=fr;sk=rz>.12?225:rz>-.05?150:70;} // sky above, dark ground below
@@ -3092,7 +3092,7 @@ function tbPadsDraw(){
     for(let j=0;j<3;j++){const a=j*3,on=(Math.floor(TB.clk*7)-j)%3===0;ctx.fillStyle=on?'#fff3a0':'#ff9d1a';for(const e of [-1,1])quad(m(a+1.6,0),m(a+3,0),m(a+1.4,18*e),m(a,18*e));}
   });
 }
-function itIcon(g,w,r){ // the same sign on the road and in the score strip
+function itIcon(g,w,r){ // sign in the score strip
   g.lineJoin='round';g.fillStyle={shield:'#1f7fe0',oil:'#7a3fd0',grip:'#23a34a'}[w];g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=r*.13;g.stroke();g.fillStyle='#fff';g.beginPath();
   if(w==='shield'){g.moveTo(0,-r*.62);g.lineTo(r*.5,-r*.42);g.quadraticCurveTo(r*.52,r*.3,0,r*.64);g.quadraticCurveTo(-r*.52,r*.3,-r*.5,-r*.42);g.closePath();g.fill();}
   else if(w==='oil'){g.moveTo(0,-r*.68);g.bezierCurveTo(r*.2,-r*.25,r*.46,0,r*.46,r*.22);g.arc(0,r*.18,r*.46,.09,Math.PI-.09);g.bezierCurveTo(-r*.46,0,-r*.2,-r*.25,0,-r*.68);g.fill();}
@@ -3108,12 +3108,56 @@ function itDraw(){
     ctx.closePath();ctx.fillStyle='#0c0a14';ctx.fill();ctx.strokeStyle=tbCol(o.by);ctx.lineWidth=3;ctx.stroke(); // the rim shows whose oil it is
     ctx.lineWidth=2.5;ctx.lineCap='round';['#8a5cff','#3dc8ff','#ff7ad9'].forEach((c,k)=>{ctx.strokeStyle=c;ctx.beginPath();ctx.arc(-2,2,5+k*4,3.4,5);ctx.stroke();});
   }
-  TB.it.forEach((q,k)=>{
+  TB.it.forEach((q,k)=>{ // a ring marks the lane, the glow tells the kind, the shadow shows how high the item hovers
     if(!itThere(k))return;
-    const w=itKind(k),f=(TB.clk*.9+k*.3)%1,up=Math.min(1,(TB.clk-TB.got[k].t)*4);
-    ground(q,itLane(k)?LANE:-LANE);ctx.globalAlpha=.7*(1-f);ctx.strokeStyle={shield:'#7cc4ff',oil:'#c39bff',grip:'#7dff78'}[w];ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,22+f*8,0,7);ctx.stroke();ctx.globalAlpha=1;itIcon(ctx,w,23*up+.1);
+    const f=(TB.clk*.6+k*.3)%1,h=itHigh(k);
+    const c={shield:'70,170,255',oil:'175,110,255',grip:'70,255,100'}[itKind(k)];ground(q,itLane(k)?LANE:-LANE);
+    const g=ctx.createRadialGradient(0,0,4,0,0,31);g.addColorStop(0,'rgba('+c+',.75)');g.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,31,0,7);ctx.fill();
+    ctx.strokeStyle='rgba('+c+','+(.9*(1-f)).toFixed(2)+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,14+f*16,0,7);ctx.stroke();
+    ctx.fillStyle='rgba(0,0,0,.2)';for(const e of [1,.8,.6]){ctx.beginPath();ctx.arc(0,0,(20-h*.25)*e,0,7);ctx.fill();}
   });
   ctx.restore();
+}
+// the items as small 3D models, built from triangles and drawn by the same renderer as the cars; x is the front, y is up
+const ITM={};
+function itMesh(w){
+  if(ITM[w])return ITM[w];
+  const P=[],Q=[],M=[],hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+  const tri=(a,b,c,col,sh,mt)=>{const u=b.map((v,i)=>v-a[i]),v=c.map((t,i)=>t-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);if(l<1e-6)return;for(const p of [a,b,c]){P.push(...p);Q.push(n[0]/l,n[1]/l,n[2]/l);}M.push(...hex(col),mt||0,sh);};
+  // rings of points, joined one to the next; col can depend on the place in the ring
+  const skin=(rings,col,sh,mt)=>{for(let i=1;i<rings.length;i++){const A=rings[i-1],B=rings[i],n=A.length;for(let k=0;k<n;k++){const j=(k+1)%n,c=typeof col==='function'?col(k,i):col;tri(A[k],B[k],B[j],c,sh,mt);tri(A[k],B[j],A[j],c,sh,mt);}}};
+  if(w==='shield'){
+    const half=[[0,19],[8,17],[15,14.5],[15,5],[13.4,-3],[9.5,-11],[4.8,-16.5],[0,-20]],line=half.concat(half.slice(1,-1).reverse().map(p=>[-p[0],p[1]]));
+    const ring=(x,e)=>line.map(p=>[x,p[1]*e,p[0]*e]);
+    skin([ring(3.6,.8),ring(4.6,.88),ring(3.4,1),ring(-3.4,1),ring(-4.6,.88),ring(-3.6,.8)],'#eef3f8',95);
+    for(const d of [-1,1])skin([ring(3.4*d,.82),ring(6*d,.55),ring(7.2*d,.25),ring(7.5*d,0)],k=>(k<7)===(d>0)?'#1f86ff':'#6fc0ff',50);
+  } else if(w==='oil'){
+    const N=20,ring=(y,e)=>Array.from({length:N},(_,k)=>{const a=k/N*2*Math.PI;return [Math.cos(a)*e,y,Math.sin(a)*e];}),R=12.5;
+    skin([ring(16,0),ring(16,R-1.6)],'#3a2a5c',50);skin([ring(-17,R),ring(-17,0)],'#2a1d45',10);
+    skin([ring(16,R-1.6),ring(17.5,R-.8),ring(17,R+.9),ring(15,R)],'#d9ccff',95);
+    skin([ring(15,R),ring(6.5,R)],'#8f4df0',50);skin([ring(6.5,R),ring(5.5,R+1.2),ring(4.5,R)],'#a878f2',50);
+    skin([ring(4.5,R),ring(-5.5,R)],'#8f4df0',50);skin([ring(-5.5,R),ring(-6.5,R+1.2),ring(-7.5,R)],'#a878f2',50);
+    skin([ring(-7.5,R),ring(-15,R)],'#8f4df0',50);skin([ring(-15,R),ring(-17,R+.9),ring(-17,R)],'#d9ccff',95);
+    skin([[0,1,2,3,4,5].map(k=>[Math.cos(k*1.047)*2.6+6,18.6,Math.sin(k*1.047)*2.6]),[0,1,2,3,4,5].map(k=>[Math.cos(k*1.047)*2.6+6,16,Math.sin(k*1.047)*2.6])],'#ffd23c',50);tri([8.6,18.6,0],[4.7,18.6,2.25],[4.7,18.6,-2.25],'#ffd23c',50);
+    for(const d of [-1,1]){ // a drop on both sides
+      const drop=[[0,12.5]];for(let k=0;k<=12;k++){const a=.35-k/12*(Math.PI+.7);drop.push([Math.cos(a)*6.4,-2.5+Math.sin(a)*6.4]);}
+      const on=p=>[d*Math.sqrt(Math.max(1,(R+1.5)**2-p[0]*p[0])),p[1],p[0]],m=on([0,-1]);drop.forEach((p,k)=>tri(m,on(p),on(drop[(k+1)%drop.length]),'#ffffff',10,2));
+    }
+  } else {
+    const N=28,ring=(x,e)=>Array.from({length:N},(_,k)=>{const a=k/N*2*Math.PI;return [x,Math.cos(a)*e,Math.sin(a)*e];}),tread=(x,o)=>ring(x,18.6).map((p,k)=>((k+o)>>1)%2?p:[p[0],p[1]*.915,p[2]*.915]);
+    skin([tread(6.5,0),tread(0,1),tread(-6.5,0)],k=>(k>>1)%2?'#4a4f59':'#2b2e35',10);
+    for(const d of [-1,1]){
+      skin([tread(6.5*d,0),ring(7.8*d,15.6),ring(7.6*d,14.2)],'#3a3e47',10);skin([ring(7.7*d,15),ring(8*d,13.4),ring(7.6*d,11.6)],'#3dff5a',10,2);
+      skin([ring(7.6*d,11.6),ring(5.5*d,10.4)],'#e9eef4',95);skin([ring(5.5*d,10.4),ring(4.6*d,4)],k=>k%7<4?'#23b04a':'#0e3a1b',50);skin([ring(4.6*d,4),ring(7*d,3),ring(7*d,0)],'#e9eef4',95);
+    }
+  }
+  const n=M.length/5;return ITM[w]={n:n,P:new Float32Array(P),Q:new Float32Array(Q),M:new Float32Array(M),hub:new Uint8Array(n),h:[],X:new Float32Array(P.length),S:new Float32Array(P.length)};
+}
+const itHigh=k=>34+4*Math.sin(TB.clk*2.2+k*1.7); // height of the middle above the road
+function itModel(k){ // hovers and turns once in about four seconds
+  const p=tbAt(TB.it[k],itLane(k)?LANE:-LANE),q=tq(p.x,p.y,p.z+itHigh(k)),a=TB.clk*1.6+k*1.3,up=Math.min(1,(TB.clk-TB.got[k].t)*4),d=SPAN*1.55*zoomNow*(up*(1.6-.6*up)+.01),px=Math.max(48,Math.min(RS,Math.ceil(d*DPR*(DPR>1?1.15:1.7)))),tilt=.14;
+  SPR.q=.85;spriteRaw(iso2()?'iso':'top',{F:[Math.cos(a),Math.sin(a),0],U:[Math.sin(a)*tilt,-Math.cos(a)*tilt,1]},{mesh:itMesh(itKind(k))},0,false,px);SPR.q=0;
+  ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingQuality='high';ctx.drawImage(SPR.c,0,0,px,px,q[0]-d/2,q[1]-d/2,d,d);ctx.restore();
 }
 function itAura(c,q){ // the shield is a bubble, so it is round from every side
   if(!c.shield||c.out)return;
@@ -3206,10 +3250,14 @@ function tbFrame(dt){
   updateFx(dt);
   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(TB.base,0,0);tbPadsDraw();itDraw();
   const up=c=>c.out?c.out.z>4:TB.up[tbAt(c.s,0).i],near=TB.cars.filter(tbNear),under=TB.cars.filter(c=>!up(c)&&near.indexOf(c)<0),over=TB.cars.filter(c=>up(c)&&near.indexOf(c)<0);
+  const float=TB.items?TB.it.map((q,k)=>k).filter(itThere).map(k=>({at:tbAt(TB.it[k],itLane(k)?LANE:-LANE),i:k})):[];
   if(iso2()){
-    const it=TB.props.map(p=>({k:p.x+p.y,p:p}));for(const c of under){const q=c.out||tbAt(c.s,c.off);it.push({k:q.x+q.y+30,c:c});}
-    it.sort((a,b)=>a.k-b.k);for(const o of it)o.p?drawPropIso(o.p):tbCar(o.c);
-  } else for(const c of under)tbCar(c);
+    const it=TB.props.map(p=>({k:p.x+p.y,p:p}));for(const f of float)it.push({k:f.at.x+f.at.y+30,f:f});for(const c of under){const q=c.out||tbAt(c.s,c.off);it.push({k:q.x+q.y+30,c:c});}
+    it.sort((a,b)=>a.k-b.k);for(const o of it)o.p?drawPropIso(o.p):o.f?itModel(o.f.i):tbCar(o.c);
+  } else {
+    const it=float.map(f=>({k:f.at.y,f:f}));for(const c of under)it.push({k:(c.out||tbAt(c.s,c.off)).y,c:c});
+    it.sort((a,b)=>a.k-b.k);for(const o of it)o.f?itModel(o.f.i):tbCar(o.c);
+  }
   if(TB.over){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(TB.over,0,0);}
   over.sort((a,b)=>a.s-b.s);for(const c of over)tbCar(c);
   tbStuntDraw(near);
