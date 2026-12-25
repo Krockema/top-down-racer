@@ -2697,11 +2697,15 @@ function tbTrack(){ // centre line with direction, height, curvature
     for(let i=20;i<n-20&&TB.pd.length<want;i+=2)if(TB.pd.every(q=>Math.min(Math.abs(i-q),n-Math.abs(i-q))>=gap)&&!flat(i,far))TB.pd.push(i);
   // items lie on straight, open road, spread as evenly round the lap as the boost pads leave room for
   TB.it=[];const most=Math.max(3,Math.round(n*8/2400)),apart=(i,q)=>Math.min(Math.abs(i-q),n-Math.abs(i-q)),spots=[];
+  // a loop or corkscrew must not cover an item, neither in the flat nor in the isometric picture
+  const seen=p=>[p[0],p[1]-SHEAR*p[2],(p[0]-p[1])*ISO_C,(p[0]+p[1])*ISO_C*ISO_K-p[2]],wall=[];
+  for(let j=0;j<n;j+=2)if(TB.sp[j])for(const o of [-RW,0,RW])wall.push(seen(tbPt(j,o)));
+  const covered=i=>{const p=TB.P[i],v=seen([p[0],p[1],25]);return wall.some(w=>Math.hypot(w[0]-v[0],w[1]-v[1])<62||Math.hypot(w[2]-v[2],w[3]-v[3])<62);};
   for(let i=30;i<n-30;i+=2){
     let ok=TB.pd.every(q=>apart(i,q)>=22);
     for(let o=-13;o<=6&&ok;o++){const j=(i+o+n)%n;ok=Math.abs(TB.K[j])<1/900&&!TB.sp[j];}
     for(let j=0;j<n&&ok;j+=3)ok=!(TB.up[j]&&Math.hypot(TB.P[j][0]-TB.P[i][0],TB.P[j][1]-TB.P[i][1])<130);
-    if(ok)spots.push(i);
+    if(ok&&!covered(i))spots.push(i);
   }
   while(TB.it.length<most){ // always the spot farthest from the start line and the items already there
     let best=-1,far=39;for(const i of spots){const d=Math.min(apart(i,0),...TB.it.map(q=>apart(i,q)));if(d>far){far=d;best=i;}}
