@@ -14,7 +14,8 @@ Or open `index.html` in a browser. The 3D view loads Three.js from a public CDN,
 - **Three cameras:** isometric, top-down and 3D chase view
 - **Two-player table race:** six one-screen tracks with cars on invisible rails, made to be projected flat onto a table. Three of them have loops or corkscrews
 - **Computer opponent:** the table race also works alone, against a weak, medium or strong computer driver
-- **Track records:** the best lap of every table track is kept, separately for Easy and Pro
+- **Items on the road:** shield, oil slick and grip tires in the table race, with a button to switch them off
+- **Track records:** the best lap of every table track is kept, separately for Easy and Pro, and separately for races with and without items
 
 - **Online table race:** the same race on two devices, connected with an invite link
 
@@ -49,6 +50,18 @@ Online play needs the hosted page. It does not work from a local file.
 Online and against the computer, both sets of keys drive your own car.
 
 Game controllers and touch screens work too.
+
+## Items in the table race
+
+Items work the moment you drive over them. After one is taken, another one appears at the same spot two seconds later, often in the other lane.
+
+| Item | What it does |
+|---|---|
+| Shield (blue) | Saves you once, from oil or from flying off in Pro |
+| Oil slick (purple) | Drops behind you. The other car spins and slows down if it drives over it. It dries up after 25 seconds, and your own oil does not harm you |
+| Grip tires (green) | Lets you take the next three bends faster, without lifting at the stripe in Easy |
+
+Switch them off with **Items off** in the table race menu. Online, the player who sent the link decides.
 
 ## Good to know
 
